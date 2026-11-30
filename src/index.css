@@ -1,0 +1,8 @@
+/* Tailwind is loaded WITHOUT its preflight reset, so the template's own base styles stay exactly as they were.
+   Theme tokens + utilities are available for anything new you build; the template itself is styled by template.css. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* the original stylesheet, unchanged (unlayered, so it always wins over utilities) */
+@import "./styles/template.css";
