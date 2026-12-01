@@ -8,8 +8,8 @@ const allSmallProjects = (S) => (S.workbench || []).flatMap((c) => c.items || []
 const titleCase = (s) => String(s || "").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 
 function educationText(S) {
-  return (S.education || []).map((d) =>
-    `${d.degree}, ${d.school} (${String(d.years).replace("→", "to")})${d.score ? ", " + d.scoreLabel + " " + d.score : ""}. ${d.desc}`
+  return [...(S.education || []), ...(S.educationRest || [])].map((d) =>
+    `${d.degree}, ${d.school} (${String(d.years).replace("→", "to")})${d.score ? ", " + d.scoreLabel + " " + d.score : ""}.${d.desc ? " " + d.desc : ""}`
   ).join(" ");
 }
 
@@ -17,16 +17,21 @@ function educationText(S) {
 function facts(S) {
   const P = S.profile, CFG = S.config || {}, out = [];
   out.push("Name: " + P.name + ". Role: " + P.role + ". Based in " + P.location + ".");
+  if (P.availability && P.availability.text) out.push("Availability: " + P.availability.text + ".");
   out.push("Tagline: " + P.tagline);
   out.push("Approach: " + P.approach);
   (S.experience || []).forEach((e) => {
-    out.push("Experience: " + e.role + " at " + titleCase(e.company) + " (" + e.place + "), " + e.period + ". " + [e.summary].concat(e.points).filter(Boolean).join(" "));
+    const mode = [e.employmentType, e.workMode].filter(Boolean).join(", ");
+    out.push("Experience: " + e.role + " at " + titleCase(e.company) + " (" + e.place + (mode ? ", " + mode : "") + "), " + e.period + ". " + [e.summary].concat(e.points).filter(Boolean).join(" "));
   });
   out.push("Education: " + educationText(S));
   (S.achievements || []).forEach((a) => out.push("Achievement: " + a.title + " — " + a.desc));
   (S.skills || []).forEach((s) => out.push("Skills — " + s.area + ": " + s.tools.join(", ") + "."));
-  (S.featured || []).forEach((f) => out.push("Project: " + f.title + " (" + f.kind + ", " + f.status + "). " + f.desc + " Built with " + f.stack.join(", ") + "."));
-  allSmallProjects(S).forEach((r) => out.push("Project: " + r.name + ". " + r.what + " Built with " + r.stack + "."));
+  (S.featured || []).forEach((f) => {
+    const extra = [f.desc, f.description, ...(f.highlights || [])].filter(Boolean).join(" ");
+    out.push("Project: " + f.title + " (" + f.kind + (f.status ? ", " + f.status : "") + "). " + extra + (f.stack && f.stack.length ? " Built with " + f.stack.join(", ") + "." : ""));
+  });
+  allSmallProjects(S).forEach((r) => out.push("Project: " + r.name + ". " + r.what + (r.stack ? " Built with " + r.stack + "." : "")));
   const links = (S.links || []).map((l) => l.href ? l.label + " " + l.href : l.label + " username " + (l.copy || l.text));
   out.push("Contact: the enquiry form on this page (section #contact)" + (CFG.email ? ", email " + CFG.email : "") + ". " + links.join(", ") + ".");
   return out.join("\n");
@@ -62,7 +67,7 @@ export function createChatBrain(S) {
     const companyWords = exp.map((e) => e.company.toLowerCase().split(/\s+/)[0]).filter((w) => w.length > 2);
     if (/\b(bot|ai|real|human|robot)\b/.test(s)) return "I'm an AI assistant that answers from " + P.shortName + "'s portfolio. For anything important, the contact form at the bottom of the page reaches the real me.";
     if (/(hire|freelance|available|contact|email|reach|talk|call|whatsapp|phone|work together|opportunit)/.test(s))
-      return "The best way is the enquiry form at the bottom of this page: a few lines about the role or project is enough." + (CFG.email ? " You can also email me at " + CFG.email + "." : "") + (link("linkedin").href ? " I'm also on LinkedIn: " + link("linkedin").href : "");
+      return (P.availability && P.availability.text ? P.availability.text + ". " : "") + "The best way is the enquiry form at the bottom of this page: a few lines about the role or project is enough." + (CFG.email ? " You can also email me at " + CFG.email + "." : "") + (link("linkedin").href ? " I'm also on LinkedIn: " + link("linkedin").href : "");
     if (/(experience|work now|currently|job|company|employ|role|where do you work)/.test(s) || companyWords.some((w) => s.indexOf(w) > -1)) {
       const now = exp.find((e) => e.current) || exp[0];
       return exp.map((e) => "**" + e.role + "** at " + titleCase(e.company) + " (" + e.period + ")").join("\n") + (now ? "\n" + (now.summary || "") : "");

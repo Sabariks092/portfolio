@@ -6,3 +6,165 @@
 
 /* the original stylesheet, unchanged (unlayered, so it always wins over utilities) */
 @import "./styles/template.css";
+
+/* ---------- dynamic API enhancements ---------- */
+.hero-avail {
+  margin: 12px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--f-mono);
+  font-size: 12.5px;
+  color: var(--ink);
+  background: var(--neon);
+  border: 1.5px solid var(--ink);
+  padding: 5px 10px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.hero-avail .blink { background: var(--ink); }
+
+/* project cover images from API */
+.pcard-art.has-img { padding: 0; }
+.pcard-art.has-img::before { display: none; }
+.pcard-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  transition: transform .55s var(--ease);
+}
+.pcard:hover .pcard-cover { transform: scale(1.04); }
+.pcard-art.has-img .pcard-idx {
+  background: var(--ink);
+  color: var(--neon);
+  font-size: 24px;
+  padding: 3px 8px;
+  border: 1.5px solid var(--neon);
+}
+.pcard-art.has-img .pcard-status {
+  background: rgba(11, 11, 9, .88);
+  color: var(--cream);
+  padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, .18);
+}
+.pcard-art.has-img .pcard-status::before { background: var(--neon); }
+
+.pcard-highlights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+.pcard-highlights li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #3a3729;
+}
+.pcard-highlights li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .5em;
+  width: 6px;
+  height: 6px;
+  background: var(--ink);
+}
+
+/* experience badges & skills */
+.job-badge {
+  border: 1px solid var(--line-strong);
+  padding: 2px 7px;
+  font-size: 11px;
+}
+.job-co a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.job-co a:hover { color: var(--neon); }
+.job-skills {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.job-skills span {
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  padding: 3px 8px;
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+}
+
+/* secondary schooling cards under featured degree */
+.edu-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.edu-rest {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+.degree-mini {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.degree-mini-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.degree-mini h4 {
+  font-family: var(--f-pixel);
+  font-weight: 500;
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1;
+  margin: 0;
+}
+.degree-mini p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.degree-mini-score {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1.5px dashed var(--line);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.degree-mini-num {
+  font-family: var(--f-pixel);
+  font-size: 32px;
+  line-height: 1;
+}
+
+/* contact direct availability */
+.direct-avail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--fg);
+  padding-top: 2px;
+}
+
+/* fallback initials for custom social links */
+.social-txt {
+  font-family: var(--f-tag);
+  font-size: 12px;
+  font-weight: 400;
+}

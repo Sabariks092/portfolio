@@ -3,6 +3,13 @@ import { Rich, PxArrow } from "../lib/render.jsx";
 
 export default function Hero({ data }) {
   const { profile, hero } = data;
+  const ctas = Array.isArray(hero.ctas) && hero.ctas.length
+    ? hero.ctas
+    : [
+      { label: hero.primaryCta, href: "#work", solid: true },
+      { label: hero.secondaryCta, href: "#contact", solid: false }
+    ];
+
   return (
     <section className="hero" data-theme="light" id="hero">
       <div className="wrap hero-grid">
@@ -21,17 +28,41 @@ export default function Hero({ data }) {
           <p className="hero-statement" data-hero-in=""><Rich text={hero.statement} /></p>
 
           <div className="hero-cta" data-hero-in="">
-            <a href="#work" className="btn btn-ink" data-link="" data-magnetic="">
-              <span>{hero.primaryCta}</span>
-              <PxArrow />
-            </a>
-            <a href="#contact" className="btn btn-line" data-link="" data-magnetic=""><span>{hero.secondaryCta}</span></a>
+            {ctas.map((cta, i) => {
+              const isHash = String(cta.href || "").startsWith("#");
+              return (
+                <a
+                  key={cta.label + i}
+                  href={cta.href}
+                  className={"btn " + (cta.solid ? "btn-ink" : "btn-line")}
+                  data-link={isHash ? "" : undefined}
+                  target={isHash ? undefined : "_blank"}
+                  rel={isHash ? undefined : "noopener"}
+                  data-magnetic=""
+                >
+                  <span>{cta.label}</span>
+                  {cta.solid && <PxArrow />}
+                </a>
+              );
+            })}
+            {profile.resume && (
+              <a href={profile.resume} className="btn btn-line" target="_blank" rel="noopener" data-magnetic="">
+                <span>Resume ↗</span>
+              </a>
+            )}
           </div>
 
           <p className="hero-meta" data-hero-in="">
             <span className="pin" aria-hidden="true"></span>
-            {hero.meta}
+            <span>{hero.meta}</span>
           </p>
+
+          {profile.availability && profile.availability.open && profile.availability.text && (
+            <p className="hero-avail" data-hero-in="">
+              <i className="blink" aria-hidden="true"></i>
+              <span>{profile.availability.text}</span>
+            </p>
+          )}
         </div>
 
         <div className="hero-visual">

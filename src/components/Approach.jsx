@@ -13,7 +13,7 @@ export default function Approach({ data }) {
   const a = data.approach;
   const words = a.lead.trim().split(/\s+/);
   return (
-    <section className="approach" data-theme="light">
+    <section className="approach" id="about" data-theme="light">
       <div className="wrap">
         <div className="sec-label" data-reveal=""><span>[00]</span> {a.label}</div>
         {/* each word fades in as you scroll (engine) */}

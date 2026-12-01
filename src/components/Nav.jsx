@@ -1,7 +1,17 @@
-const LINKS = [["work", "Work"], ["skills", "Skills"], ["experience", "Experience"], ["education", "Education"], ["contact", "Contact"]];
+import { pad } from "../lib/render.jsx";
 
 export default function Nav({ data }) {
   const { meta, profile } = data;
+  const links = data.nav && data.nav.length
+    ? data.nav
+    : [
+      { id: "work", href: "#work", label: "Work" },
+      { id: "skills", href: "#skills", label: "Skills" },
+      { id: "experience", href: "#experience", label: "Experience" },
+      { id: "education", href: "#education", label: "Education" },
+      { id: "contact", href: "#contact", label: "Contact" }
+    ];
+
   return (
     <>
       <header className="nav" id="nav">
@@ -9,8 +19,8 @@ export default function Nav({ data }) {
           <span className="logo-text">{meta.logo}</span>
         </a>
         <nav className="nav-links" aria-label="Primary">
-          {LINKS.map(([id, label], i) => (
-            <a key={id} href={"#" + id} data-link=""><span>{"0" + (i + 1)}</span>{label}</a>
+          {links.map((item, i) => (
+            <a key={item.href} href={item.href} data-link=""><span>{pad(i + 1)}</span>{item.label}</a>
           ))}
         </nav>
         <div className="nav-meta">
@@ -24,7 +34,7 @@ export default function Nav({ data }) {
       </header>
 
       <div className="mnav" id="mnav">
-        {LINKS.map(([id, label]) => <a key={id} href={"#" + id} data-link="">{label}</a>)}
+        {links.map((item) => <a key={item.href} href={item.href} data-link="">{item.label}</a>)}
       </div>
     </>
   );

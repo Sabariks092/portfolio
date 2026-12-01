@@ -135,6 +135,7 @@ export function startEngine(SITE) {
     }
 
     const img = new Image();
+    if (/^https?:\/\//i.test(SITE.profile.portraitUrl || "")) img.crossOrigin = "anonymous";
     img.onload = () => { src = img; dirty = true; };
     img.onerror = () => { src = fallback(); frame.classList.add("no-photo"); dirty = true; };
     img.src = SITE.profile.portraitUrl;
@@ -417,7 +418,9 @@ export function startEngine(SITE) {
         }
       });
       cards.forEach((c) => {
-        gsap.from(c.querySelector(".pcard-sprite"), {
+        const sprite = c.querySelector(".pcard-sprite");
+        if (!sprite) return;
+        gsap.from(sprite, {
           rotate: -25, scale: 0.6, ease: "none",
           scrollTrigger: { trigger: c, containerAnimation: tween, start: "left right", end: "center center", scrub: true }
         });
@@ -529,7 +532,8 @@ export function startEngine(SITE) {
         onToggle: (self) => { if (self.isActive) setTheme(s.getAttribute("data-theme")); }
       });
     });
-    ["work", "skills", "experience", "education", "contact"].forEach((id) => {
+    const navIds = Array.from(new Set([...(SITE.nav || []).map((n) => n.id), "about", "work", "skills", "experience", "education", "contact"])).filter(Boolean);
+    navIds.forEach((id) => {
       const s = document.getElementById(id);
       if (!s) return;
       ScrollTrigger.create({ trigger: s, start: "top 50%", end: "bottom 50%", onToggle: (self) => { if (self.isActive) activeNav(id); } });
