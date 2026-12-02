@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BrandIcon } from "../lib/render.jsx";
+import { BrandIcon, digits, fmtPhone } from "../lib/render.jsx";
 
 function CopyButton({ l }) {
   const [copied, setCopied] = useState(false);
@@ -20,13 +20,14 @@ function CopyButton({ l }) {
 
 export default function Footer({ data }) {
   const f = data.footer;
-  const words = f.words || [];
+  const cfg = data.config || {};
+  const words = ["EAT,", "SLEEP,", "BUILD,", "REPEAT."];
   const socialLinks = (data.links || []).filter((l) => l.href || l.copy);
   return (
     <footer className="foot" data-theme="dark">
       <div className="wrap foot-grid">
-        <div className="foot-words" aria-label={f.wordsLabel || words.join(" ")}>
-          {words.map((w, i) => <span key={i} className={i === words.length - 1 ? "neon-text" : undefined}>{w}</span>)}
+        <div className="foot-words" aria-label="Eat, sleep, build, repeat.">
+          {words.map((w, i) => <span key={i} className={w.startsWith("BUILD") ? "neon-text" : undefined}>{w}</span>)}
         </div>
         <div className="foot-slot" id="footAnchor" aria-hidden="true"><span>{f.slot}</span></div>
       </div>
@@ -48,9 +49,11 @@ export default function Footer({ data }) {
         </div>
       )}
       <div className="wrap foot-bar">
-        <span>{f.credit}</span>
-        <span className="foot-clock">{data.profile.city} · <span data-clock="">--:--:--</span> {data.profile.timezoneLabel}</span>
-        <a href="#top" data-link="" className="to-top">Back to top ↑</a>
+        <span className="foot-credit">Designed &amp; developed by {data.profile.name}</span>
+        <span className="foot-contact">
+          {(cfg.phone || cfg.whatsapp) && <a href={"tel:+" + digits(cfg.phone || cfg.whatsapp)}>{fmtPhone(cfg.phone || cfg.whatsapp)}</a>}
+          {cfg.email && <a href={"mailto:" + cfg.email}>{cfg.email}</a>}
+        </span>
       </div>
     </footer>
   );

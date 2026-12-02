@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { pad, Sprite } from "../lib/render.jsx";
+import CoLogo from "./CoLogo.jsx";
 
 function FeaturedCard({ p, i }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -19,9 +20,14 @@ function FeaturedCard({ p, i }) {
         ) : (
           <div className="pcard-sprite"><Sprite name={p.sprite} /></div>
         )}
-        <span className="pcard-idx">{pad(i + 1)}</span>
+        {/* <span className="pcard-idx">{pad(i + 1)}</span> */}
+        {p.companyLogo && (
+          <span className="pcard-co" title={p.company || ""}>
+            <CoLogo src={p.companyLogo} alt={p.company ? p.company + " logo" : ""} className="" />
+          </span>
+        )}
         <span className="pcard-kind">{p.kind}</span>
-        {p.status && <span className="pcard-status">{p.status}</span>}
+        {/* {p.status && <span className="pcard-status">{p.status}</span>} */}
       </div>
       <div className="pcard-body">
         <h3 className="pcard-title">{p.title}</h3>
@@ -61,7 +67,10 @@ function CategoryCard({ c, ci, total }) {
           {c.items.map((r, k) => (
             <div key={k} className="sitem">
               <div className="sitem-top">
-                <span className="sitem-name">{r.name}</span>
+                <span className="sitem-name">
+                  <CoLogo src={r.companyLogo} alt={r.company ? r.company + " logo" : ""} className="co-logo-inline" size={64} />
+                  {r.name}
+                </span>
                 <span className="sitem-links">{(r.links || []).map((l, j) => <a key={j} href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>)}</span>
               </div>
               {r.what && <p className="sitem-what">{r.what}</p>}

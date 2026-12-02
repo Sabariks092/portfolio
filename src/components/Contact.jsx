@@ -1,5 +1,15 @@
 import { useRef, useState } from "react";
-import { PxArrow } from "../lib/render.jsx";
+import { PxArrow, BrandIcon, digits, fmtPhone } from "../lib/render.jsx";
+
+/* small stroke icons for the rows that have no brand logo */
+const LINE = {
+  email: "M3 5h18v14H3zM3 6l9 7 9-7",
+  phone: "M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2",
+  resume: "M6 2h9l4 4v16H6zM14 2v5h5M9 12h7M9 16h7",
+  avail: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2"
+};
+const LineIcon = ({ name }) => <svg className="direct-ico-line" viewBox="0 0 24 24" aria-hidden="true"><path d={LINE[name]} /></svg>;
+const Row = ({ icon, children }) => <li><i className="direct-ico">{icon}</i><div className="direct-row">{children}</div></li>;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -31,7 +41,23 @@ export default function Contact({ data }) {
     const success = () => { setStatus({ cls: "ok", text: sentMsg }); form.reset(); };
     const fail = () => setStatus({ cls: "err", text: failedMsg });
 
-    if (cfg.formEndpoint) {
+    if (cfg.contactEndpoint) {
+      // the portfolio API stores the enquiry and emails it (see VITE_CONTACT_URL / VITE_API_URL)
+      setBusy(true);
+      setStatus({ cls: "", text: "Sending…" });
+      fetch(cfg.contactEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(Object.fromEntries(fd.entries()))
+      })
+        .then(async (r) => {
+          if (r.ok) return success();
+          const j = await r.json().catch(() => ({}));
+          setStatus({ cls: "err", text: r.status === 429 && j.error ? j.error : failedMsg });
+        })
+        .catch(fail)
+        .finally(() => setBusy(false));
+    } else if (cfg.formEndpoint) {
       setBusy(true);
       fetch(cfg.formEndpoint, { method: "POST", body: fd, headers: { Accept: "application/json" } })
         .then((r) => (r.ok ? success() : fail()))
@@ -48,8 +74,8 @@ export default function Contact({ data }) {
 
   const field = (name) => "field" + (invalid[name] ? " invalid" : "");
   const phoneHref = cfg.whatsapp
-    ? "https://wa.me/" + cfg.whatsapp
-    : (cfg.phone ? "tel:" + cfg.phone.replace(/\s+/g, "") : "");
+    ? "https://wa.me/" + digits(cfg.whatsapp)
+    : (cfg.phone ? "tel:+" + digits(cfg.phone) : "");
 
   return (
     <section className="contact" id="contact" data-theme="dark">
@@ -90,6 +116,10 @@ export default function Contact({ data }) {
               <textarea name="message" rows="5" placeholder={formCopy.messagePlaceholder || "Tell me a little about what you need"} required></textarea>
             </label>
 
+            {/* spam trap: people never see or fill this; the API ignores messages that have it */}
+            <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true"
+              style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
+
             <div className="form-foot">
               <button className="btn btn-neon" type="submit" data-magnetic="" disabled={busy}>
                 <span>{s.button || "Send message"}</span>
@@ -103,30 +133,32 @@ export default function Contact({ data }) {
             <div className="direct-label">{s.directHeading || "Reach me directly"}</div>
             <ul className="direct-list">
               {profile.availability && profile.availability.text && (
-                <li>
+                <Row icon={<LineIcon name="avail" />}>
                   <span>Availability</span>
                   <div className="direct-avail">
                     {profile.availability.open && <i className="blink" aria-hidden="true"></i>}
                     {profile.availability.text}
                   </div>
-                </li>
+                </Row>
               )}
               {cfg.email && (
-                <li><span>Email</span><a data-config="email" href={"mailto:" + cfg.email}>{cfg.email}</a></li>
+                <Row icon={<LineIcon name="email" />}><span>Email</span><a data-config="email" href={"mailto:" + cfg.email}>{cfg.email}</a></Row>
               )}
               {(cfg.phone || cfg.whatsapp) && (
-                <li>
+                <Row icon={cfg.whatsapp ? <BrandIcon name="whatsapp" /> : <LineIcon name="phone" />}>
                   <span>Phone / WhatsApp</span>
                   <a data-config="phone" href={phoneHref} target={cfg.whatsapp ? "_blank" : undefined} rel={cfg.whatsapp ? "noopener" : undefined}>
-                    {cfg.phone || cfg.whatsapp}
+                    {fmtPhone(cfg.phone || cfg.whatsapp)}
                   </a>
-                </li>
+                </Row>
               )}
               {profile.resume && (
-                <li><span>Resume</span><a href={profile.resume} target="_blank" rel="noopener">View / Download ↗</a></li>
+                <Row icon={<LineIcon name="resume" />}><span>Resume</span><a href={profile.resume} target="_blank" rel="noopener">View / Download ↗</a></Row>
               )}
-              {(data.links || []).filter((l) => !l.footerOnly && l.href).map((l) => (
-                <li key={l.label}><span>{l.label}</span><a href={l.href} target="_blank" rel="noopener">{l.text} ↗</a></li>
+              {(data.links || []).filter((l) => l.href).map((l) => (
+                <Row key={l.label} icon={l.icon ? <BrandIcon name={l.icon} /> : <b>{String(l.label || "").slice(0, 2).toUpperCase()}</b>}>
+                  <span>{l.label}</span><a href={l.href} target="_blank" rel="noopener">{l.text} ↗</a>
+                </Row>
               ))}
             </ul>
           </aside>

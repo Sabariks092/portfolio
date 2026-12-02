@@ -236,7 +236,7 @@ export function createKeyboard({ keys: KEYS, soundUrl, scope }) {
       ctx.fill(new Path2D(ICONS[k.icon]));
       ctx.restore();
       if (k.sub) {
-        ctx.font = Math.round(S * 0.13) + 'px "Silkscreen", monospace';
+        ctx.font = '600 ' + Math.round(S * 0.13) + 'px "Space Grotesk", sans-serif';
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillText(k.sub, S / 2, S * 0.86);
       }
@@ -291,7 +291,7 @@ export function createKeyboard({ keys: KEYS, soundUrl, scope }) {
   });
   // redraw text keys once the pixel font has loaded
   if (document.fonts && document.fonts.load) {
-    Promise.all([document.fonts.load('64px "Jersey 25"'), document.fonts.load('20px "Silkscreen"')]).then(function () {
+    Promise.all([document.fonts.load('64px "Jersey 25"'), document.fonts.load('600 20px "Space Grotesk"')]).then(function () {
       keys.forEach(function (k) { drawKeyTexture(k.def, k.cv); k.tex.needsUpdate = true; });
     }).catch(function () {});
   }
@@ -338,6 +338,7 @@ export function createKeyboard({ keys: KEYS, soundUrl, scope }) {
   var heroEl = document.getElementById("portraitFrame");
   var dockEl = document.getElementById("kbDock");
   var footEl = document.getElementById("footAnchor");
+  var heroSlotEl = document.getElementById("kbHeroSlot");   // small screens: keyboard sits below the hero copy
   var tipEl = document.getElementById("kbTip");
 
   /* ---------- public API: the skills list presses keys ---------- */
@@ -388,6 +389,15 @@ export function createKeyboard({ keys: KEYS, soundUrl, scope }) {
 
     /* --- how "assembled" we are at each stop --- */
     var hHero = clamp(sy / (H * 0.75), 0, 1);         // 0 at top → 1 after hero
+    var sr = null;
+    if (W < 900 && heroSlotEl) {
+      sr = heroSlotEl.getBoundingClientRect();
+      if (sr.width > 0) {
+        // stay assembled until the slot scrolls up past the top part of the screen
+        var sc = sr.top + sr.height / 2;
+        hHero = clamp((H * 0.15 - sc) / (H * 0.5), 0, 1);
+      } else sr = null;
+    }
     var kDock = 0, dr = null;
     if (dockEl) {
       dr = dockEl.getBoundingClientRect();
@@ -411,11 +421,13 @@ export function createKeyboard({ keys: KEYS, soundUrl, scope }) {
     } else if (fFoot > 0.01 && fr) {
       mode = "foot";
       target = { x: fr.left + fr.width / 2, y: fr.top + fr.height / 2, s: fr.width * 0.95, rx: 0.9, ry: 0.38, rz: -0.08 };
+    } else if (sr) {
+      target = { x: sr.left + sr.width / 2, y: sr.top + sr.height / 2, s: Math.min(sr.width * 0.78, 500), rx: 0.86, ry: -0.3, rz: 0.08 };
     } else if (heroEl) {
       var hr = heroEl.getBoundingClientRect();
       target = W < 900
         ? { x: hr.left + hr.width * 0.5, y: hr.bottom - hr.height * 0.12, s: hr.width * 0.92, rx: 0.85, ry: -0.25, rz: 0.08 }
-        : { x: hr.left - hr.width * 0.06, y: hr.bottom - hr.height * 0.2, s: hr.width * 0.8, rx: 0.86, ry: -0.38, rz: 0.12 };
+        : { x: hr.left - hr.width * 0.13, y: hr.bottom - hr.height * 0.13, s: hr.width * 0.8, rx: 0.86, ry: -0.38, rz: 0.12 };
     }
     if (target) {
       var tx = (target.x - W / 2) * unit, ty = -(target.y - H / 2) * unit, ts = target.s * unit;

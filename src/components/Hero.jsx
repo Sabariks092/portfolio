@@ -96,13 +96,16 @@ export default function Hero({ data }) {
             <div className="sticker sticker-tag">
               {hero.sticker.map((w, i) => <Fragment key={i}>{i > 0 && <br />}{w}</Fragment>)}
             </div>
-            <div className="sticker sticker-hover">{hero.hoverSticker}</div>
+            {/* <div className="sticker sticker-hover">{hero.hoverSticker}</div> */}
           </div>
         </div>
       </div>
 
+      {/* small screens: the 3D skills keyboard rests here instead of over the photo */}
+      <div className="wrap hero-kb" id="kbHeroSlot" aria-hidden="true"></div>
+
       <div className="wrap hero-foot">
-        <span className="scroll-cue"><i></i>{hero.scrollCue}</span>
+        <span className="scroll-cue"></span>
         <span className="hero-index">Portfolio · {data.meta.year} · {data.meta.version}</span>
       </div>
     </section>

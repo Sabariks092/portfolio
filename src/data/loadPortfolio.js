@@ -16,6 +16,19 @@ const API_URL = ENV.VITE_API_URL || "";
 const USE_FALLBACK = String(ENV.VITE_API_FALLBACK ?? "true") !== "false";
 const TIMEOUT_MS = Number(ENV.VITE_API_TIMEOUT || 10000);
 
+/* where the enquiry form posts: VITE_CONTACT_URL, or /api/contact on the same server as VITE_API_URL.
+   That endpoint saves the enquiry to the database and emails it. Used in static and dynamic mode. */
+function contactUrl() {
+  if (ENV.VITE_CONTACT_URL) return ENV.VITE_CONTACT_URL;
+  if (!API_URL) return "";
+  try {
+    return new URL("/api/contact", API_URL).href;
+  } catch {
+    return "";
+  }
+}
+const CONTACT_URL = contactUrl();
+
 const isObj = (v) => Boolean(v && typeof v === "object" && !Array.isArray(v));
 const norm = (s) => String(s || "").trim().toLowerCase();
 const stripStars = (s) => String(s || "").replace(/\*/g, "").trim();
@@ -459,6 +472,7 @@ export function adaptPortfolio(remote, base = fallback) {
         links: dedupeLinks(p.links),
         company: p.company || "",
         companyUrl: p.companyUrl || "",
+        companyLogo: p.companyLogo || "",
         period: p.period || "",
         projectKind: p.kind || ""
       };
@@ -480,6 +494,7 @@ export function adaptPortfolio(remote, base = fallback) {
           links: dedupeLinks(rawLinks),
           period: proj.period || "",
           company: proj.company || "",
+          companyLogo: proj.companyLogo || "",
           image: proj.image || ""
         };
       });
@@ -521,6 +536,7 @@ export function adaptPortfolio(remote, base = fallback) {
       degree: item.title || item.degree || "",
       school: item.institution || item.school || "",
       desc: item.text || item.desc || "",
+      logo: item.logo || "",
       scoreLabel: parsed.scoreLabel,
       score: parsed.score,
       scorePercent: parsed.scorePercent
@@ -554,6 +570,8 @@ export function adaptPortfolio(remote, base = fallback) {
       icon: s.icon || inferIcon(s.label, s.href),
       footerOnly: Boolean(s.footerOnly)
     }))
+      // keep built-in links (e.g. Instagram, Discord) the API does not send
+      .concat(base.links.filter((b) => !site.socials.some((s) => s && String(s.label || "").toLowerCase() === b.label.toLowerCase())))
     : base.links;
 
   // --- sections & contact ---
@@ -636,16 +654,16 @@ export function adaptPortfolio(remote, base = fallback) {
   const topProjectTitle = featured[0]?.title || "Cardigo";
   const chat = {
     ...base.chat,
-    name: `${shortName} (AI)`,
-    title: `ask-${shortName.toLowerCase()}.ai`,
-    hint: `Ask **AI ${shortName}** anything`,
-    greeting: `Hi! I'm an AI version of ${shortName}, trained on this portfolio. Ask me about my work, projects, skills or how to reach me.`,
+    name: "Lakshmi",
+    title: "ask-lakshmi.ai",
+    hint: "Ask **Lakshmi** anything",
+    greeting: `Hi! I'm Lakshmi, ${shortName}'s AI assistant. Ask me about his work, projects, skills or how to reach him.`,
     suggestions: [
-      "What do you build?",
-      "Where do you work now?",
-      "What's your tech stack?",
+      `What does ${shortName} build?`,
+      "Where does he work now?",
+      "What's his tech stack?",
       `Tell me about ${topProjectTitle}`,
-      "How can I hire you?"
+      `How can I hire ${shortName}?`
     ]
   };
 
@@ -697,6 +715,7 @@ function finish(data) {
     ];
   return {
     ...data,
+    config: { ...data.config, contactEndpoint: (data.config && data.config.contactEndpoint) || CONTACT_URL },
     profile,
     featured,
     nav,

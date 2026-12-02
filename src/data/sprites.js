@@ -1,6 +1,20 @@
 /* 12x12 pixel sprites.  k = ink, g = neon, w = white, y = butter, . = empty
    These are part of the design, so they stay in the codebase (the API refers to them by name). */
 export const SPRITES = {
+  bot: [
+    ".....gg.....",
+    ".....kk.....",
+    "..kkkkkkkk..",
+    ".kwwwwwwwwk.",
+    ".kwkkwwkkwk.",
+    "kkwkgwwkgwkk",
+    "kkwwwwwwwwkk",
+    ".kwwkkkkwwk.",
+    ".kwwwwwwwwk.",
+    "..kkkkkkkk..",
+    "....kggk....",
+    "...kkkkkk..."
+  ],
   route: [
     "............",
     "..kkk.......",

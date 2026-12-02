@@ -26,7 +26,8 @@ const portfolio = {
     email: "",            // e.g. "you@example.com"  (shown in "Reach me directly" + used as mailto fallback)
     phone: "",            // e.g. "+91 90000 00000"
     whatsapp: "",         // digits only, e.g. "919000000000" (optional, makes the phone link open WhatsApp)
-    formEndpoint: ""      // optional: a Formspree / Web3Forms / Getform URL. Leave empty to fall back to email.
+    formEndpoint: "",     // optional: a Formspree / Web3Forms / Getform URL. Used only when there is no contactEndpoint.
+    contactEndpoint: ""   // the portfolio API's enquiry endpoint; filled in from VITE_CONTACT_URL or VITE_API_URL
   },
 
   /* --- AI chat (bottom-right) ---
@@ -38,11 +39,11 @@ const portfolio = {
     endpoint: "/api/chat",
     geminiKey: "",
     model: "gemini-2.5-flash",
-    name: "Sabari (AI)",
-    title: "ask-sabari.ai",
-    hint: "Ask **AI Sabari** anything",
-    greeting: "Hi! I'm an AI version of Sabari, trained on this portfolio. Ask me about my work, projects, skills or how to reach me.",
-    suggestions: ["What do you build?", "Where do you work now?", "What's your tech stack?", "Tell me about Cardigo", "How can I hire you?"]
+    name: "Lakshmi",
+    title: "ask-lakshmi.ai",
+    hint: "Ask **Lakshmi** anything",
+    greeting: "Hi! I'm Lakshmi, Sabari's AI assistant. Ask me about his work, projects, skills or how to reach him.",
+    suggestions: ["What does Sabari build?", "Where does he work now?", "What's his tech stack?", "Tell me about Cardigo", "How can I hire Sabari?"]
   },
 
   /* --- who I am --- */
@@ -114,7 +115,7 @@ const portfolio = {
       title: "Have something in mind?",
       titleNeon: "Let's talk.",
       sub: "Maybe it's a role on your team, a website for your business or an idea you haven't fully shaped yet. Send me a few lines about it. You don't need a detailed brief to start the conversation.",
-      topics: ["Job opportunity", "Website", "Mobile app", "Something else"]
+      topics: ["Job Opportunity", "Freelance Work", "Collaborations", "Others"]
     }
   },
 
@@ -185,7 +186,7 @@ const portfolio = {
   ],
   footer: {
     words: ["BUILD IT.", "MAKE IT USEFUL.", "KEEP IMPROVING."],
-    wordsLabel: "Build it from scratch. Make it useful. Keep improving it.",
+    wordsLabel: "Eat. Make it useful. Keep improving it.",
     slot: "pieces → product",
     socialLabel: "Find me on",
     credit: "Designed and built by Sabari Shanmuga Priyan K."

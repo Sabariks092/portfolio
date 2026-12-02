@@ -279,11 +279,12 @@
   ],
   "footer": {
     "words": [
-      "BUILD IT.",
-      "MAKE IT USEFUL.",
-      "KEEP IMPROVING."
+      "EAT.",
+      "SLEEP.",
+      "BUILD.",
+      "REPEAT."
     ],
-    "wordsLabel": "Build it from scratch. Make it useful. Keep improving it.",
+    "wordsLabel": "EAT. SLEEP. BUILD. REPEAT.",
     "slot": "pieces → product",
     "socialLabel": "Find me on",
     "credit": "Designed and built by Sabari Shanmuga Priyan K."

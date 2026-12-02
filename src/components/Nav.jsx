@@ -1,7 +1,6 @@
-import { pad } from "../lib/render.jsx";
-
 export default function Nav({ data }) {
-  const { meta, profile } = data;
+  const { meta } = data;
+  const email = (data.config || {}).email;
   const links = data.nav && data.nav.length
     ? data.nav
     : [
@@ -19,16 +18,13 @@ export default function Nav({ data }) {
           <span className="logo-text">{meta.logo}</span>
         </a>
         <nav className="nav-links" aria-label="Primary">
-          {links.map((item, i) => (
-            <a key={item.href} href={item.href} data-link=""><span>{pad(i + 1)}</span>{item.label}</a>
+          {links.map((item) => (
+            <a key={item.href} href={item.href} data-link="">{item.label}</a>
           ))}
         </nav>
         <div className="nav-meta">
-          <button className="snd" id="sndToggle" type="button" aria-pressed="true" title="Keyboard click sound"><i aria-hidden="true"></i><span>SND ON</span></button>
-          <span className="clock"><i className="blink"></i><span>{profile.cityCode}</span> <span data-clock="">--:--:--</span></span>
-          <span className="progress" id="progress" aria-hidden="true">
-            {Array.from({ length: 16 }, (_, i) => <i key={i}></i>)}
-          </span>
+          <a href="#contact" className="nav-btn nav-btn-solid" data-link="">Enquiry</a>
+          {email && <a href={"mailto:" + email} className="nav-btn">Email</a>}
         </div>
         <button className="nav-burger" id="burger" aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
       </header>

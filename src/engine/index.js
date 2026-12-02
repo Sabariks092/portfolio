@@ -189,7 +189,7 @@ export function startEngine(SITE) {
         drawPix(g, lx, ly, L, L);
         ctx.lineWidth = 3 * dpr; ctx.strokeStyle = "#3BFF5B"; ctx.strokeRect(lx, ly, L, L);
         ctx.fillStyle = "#0B0B09"; ctx.fillRect(lx, ly + L, 96 * dpr, 20 * dpr);
-        ctx.fillStyle = "#3BFF5B"; ctx.font = (10 * dpr) + "px Silkscreen, monospace";
+        ctx.fillStyle = "#3BFF5B"; ctx.font = (10 * dpr) + "px \"Space Grotesk\", sans-serif";
         ctx.fillText("X" + Math.round(lens.x) + " Y" + Math.round(lens.y), lx + 6 * dpr, ly + L + 14 * dpr);
       }
       if (readout) readout.textContent = "PX " + Math.max(1, Math.round(px / dpr));
@@ -306,17 +306,24 @@ export function startEngine(SITE) {
   /* ---------------- nav: scrolled / hide on down ---------------- */
   const nav = $("#nav");
   let lastY = 0, velocity = 0;
+  const fabs = $("#fabs"), footBar = $(".foot-social") || $(".foot-bar");
   const marquees = $$("[data-marquee]").map((el) => ({ el, dir: parseFloat(el.getAttribute("data-marquee")), x: 0 }));
   function onScroll() {
     const y = window.scrollY;
     nav.classList.toggle("is-scrolled", y > 40);
-    nav.classList.toggle("is-hidden", y > lastY && y > 500 && !(mnav && mnav.classList.contains("is-open")));
+    nav.classList.remove("is-hidden"); // navbar stays pinned to the top
     velocity = y - lastY; lastY = y;
     const max = document.documentElement.scrollHeight - innerHeight;
     const on = Math.round((max > 0 ? y / max : 0) * progCells.length);
     progCells.forEach((c, i) => c.classList.toggle("on", i < on));
+    // lift the floating buttons so they never cover the footer links or bar
+    if (fabs && footBar) {
+      const lift = Math.max(0, innerHeight - footBar.getBoundingClientRect().top);
+      fabs.style.setProperty("--fab-lift", lift + "px");
+    }
   }
   scope.on(window, "scroll", onScroll, { passive: true });
+  scope.on(window, "resize", onScroll);
   onScroll();
 
   /* marquee driven by time + scroll velocity (its content is rendered twice so it loops seamlessly) */
@@ -393,9 +400,13 @@ export function startEngine(SITE) {
       ease: "none",
       scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom top", scrub: 0.6 }
     });
-    ScrollTrigger.create({
-      trigger: "#hero", start: "top top", end: "bottom top", scrub: true,
-      onUpdate: (self) => Portrait.setPx(Math.round(self.progress * 26))
+    // re-pixelate the photo on scroll on large screens only; small screens keep it sharp
+    gsap.matchMedia().add("(min-width: 901px)", () => {
+      const st = ScrollTrigger.create({
+        trigger: "#hero", start: "top top", end: "bottom top", scrub: true,
+        onUpdate: (self) => Portrait.setPx(Math.round(self.progress * 26))
+      });
+      return () => { st.kill(); Portrait.setPx(0); };
     });
     gsap.to(".hero-visual", { yPercent: -12, ease: "none", scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom top", scrub: true } });
 

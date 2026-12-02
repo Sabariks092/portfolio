@@ -23,8 +23,8 @@
   --accent-fg: var(--ink);       /* text on neon */
   --accent-on-bg: var(--ink);    /* accent text color on page bg */
 
-  --f-pixel: "Jersey 25", "Silkscreen", monospace;
-  --f-tag: "Silkscreen", "Geist Mono", monospace;
+  --f-pixel: "Jersey 25", monospace;
+  --f-tag: "Space Grotesk", "Geist", sans-serif;
   --f-body: "Geist", ui-sans-serif, system-ui, sans-serif;
   --f-mono: "Geist Mono", ui-monospace, monospace;
 
@@ -112,6 +112,9 @@ body.boot-done .boot { pointer-events: none; }
   position: fixed; top: 0; left: 0; right: 0; z-index: 50;
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
   padding: 14px var(--pad);
+  max-width: 1650px;
+  margin-left: auto;
+  margin-right: auto;
   transition: transform .5s var(--ease), background-color .5s;
 }
 .nav.is-scrolled {
@@ -426,7 +429,7 @@ html.js-anim [data-hero-in] { opacity: 0; transform: translateY(24px); }
 .pcard[data-tone="butter"] { --tone: var(--butter-2); }
 .pcard[data-tone="white"] { --tone: var(--cream); }
 .pcard-art {
-  position: relative; height: clamp(150px, 24vh, 230px); background: var(--tone); color: var(--tone-fg);
+  position: relative; height: clamp(300px, 24vh, 230px); background: var(--tone); color: var(--tone-fg);
   border-bottom: 2px solid var(--ink); overflow: hidden; display: grid; place-items: center;
 }
 .pcard-art::before {
@@ -440,7 +443,7 @@ html.js-anim [data-hero-in] { opacity: 0; transform: translateY(24px); }
 .pcard[data-tone="ink"] .sp-k { fill: #f6f3e4; }
 .pcard-idx { position: absolute; top: 12px; left: 14px; font-family: var(--f-pixel); font-size: 40px; line-height: 1; }
 .pcard-kind {
-  position: absolute; top: 14px; right: 14px; font-family: var(--f-tag); font-size: 10px; text-transform: uppercase;
+  position: absolute; bottom: 14px; right: 14px; font-family: var(--f-tag); font-size: 10px; text-transform: uppercase;
   background: var(--ink); color: var(--neon); padding: 4px 7px;
 }
 .pcard[data-tone="ink"] .pcard-kind { background: var(--neon); color: var(--ink); }
@@ -576,7 +579,7 @@ fieldset.chips legend { width: 100%; margin-bottom: 9px; }
 .form-status.ok { color: var(--neon); }
 .form-status.err { color: #ff8a70; }
 .direct { border: 1.5px solid var(--line-strong); padding: 26px; background: var(--ink-2); }
-.direct-label { font-family: var(--f-tag); font-size: 11px; text-transform: uppercase; color: var(--neon); margin-bottom: 18px; }
+.direct-label { font-family: var(--f-tag); font-size: 28px; text-transform: uppercase; color: var(--neon); margin-bottom: 18px; }
 .direct-list { list-style: none; padding: 0; margin: 0; }
 .direct-list li { display: flex; flex-direction: column; gap: 2px; padding: 13px 0; border-bottom: 1px solid var(--line); }
 .direct-list li:last-child { border-bottom: 0; }
@@ -843,3 +846,15 @@ body.kb-hover, body.kb-hover * { cursor: pointer !important; }
   .chat-panel { position: fixed; left: 10px; right: 10px; bottom: 92px; width: auto; height: min(70vh, 560px); }
   .chat-hint { display: none; }
 }
+
+/* ---------- company / institution logos (from the portfolio API) ---------- */
+.pcard-co {
+  position: absolute; top: 12px; left: 14px; z-index: 2; width: 46px; height: 46px; padding: 5px;
+  display: grid; place-items: center; background: #fff; border: 2px solid var(--ink);
+}
+.pcard-co img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.co-logo-inline {
+  display: inline-block; width: 20px; height: 20px; margin-right: 8px; padding: 1px; vertical-align: -4px;
+  object-fit: contain; background: #fff; border: 1.5px solid var(--ink);
+}
+.sitem-name .co-logo-inline { width: 22px; height: 22px; vertical-align: -2px; }

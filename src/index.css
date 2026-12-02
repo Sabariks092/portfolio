@@ -168,3 +168,194 @@
   font-size: 12px;
   font-weight: 400;
 }
+
+/* ==========================================================
+   REDESIGN PASS
+   ========================================================== */
+
+/* small labels: clean sans instead of the pixel font */
+:root { --f-tag-weight: 600; }
+.hero-hi, .name-tape, .hero-foot, .sticker-tag, .sticker-hover, .win-bar, .portrait-hint, .corner-arc text,
+.sec-label, .btn, .field-label, .direct-label, .direct-list span, .ach-head, .ach-year, .score-label,
+.degree-school, .pcard-tag, .pcard-status, .row-links a, .row-idx, .save, .live, .job-co, .skill-idx,
+.slot-count, .kb-dock-tag, .hwork-hint, .scard-label, .social span, .foot-social-label, .chat-bar, .chat-hint,
+.foot-slot span, .boot, .snd { font-weight: var(--f-tag-weight); letter-spacing: .04em; }
+
+/* ---------- navbar: menu items in the same style as the logo ---------- */
+.nav-links { gap: clamp(14px, 2vw, 34px); }
+.nav-links a {
+  font-family: var(--f-pixel); font-size: 26px; line-height: 1; letter-spacing: .03em;
+  text-transform: uppercase; padding: 6px 2px; color: var(--fg); text-shadow: 2px 2px 0 var(--neon);
+}
+body.is-dark .nav-links a { color: #F6F3E4; }
+.nav-links a:hover { translate: -1px -1px; text-shadow: 3px 3px 0 var(--neon); }
+
+.nav-meta { gap: 10px; }
+.nav-btn {
+  font-family: var(--f-tag); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em;
+  padding: 10px 16px; border: 2px solid var(--ink); background: var(--white); color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink); transition: translate .2s var(--ease), box-shadow .2s var(--ease), background .2s, color .2s;
+}
+.nav-btn:hover { translate: -2px -2px; box-shadow: 5px 5px 0 var(--ink); background: var(--neon); }
+.nav-btn-solid { background: var(--ink); color: var(--neon); box-shadow: 3px 3px 0 var(--neon); }
+.nav-btn-solid:hover { background: var(--neon); color: var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+body.is-dark .nav-btn { border-color: var(--neon); }
+@media (max-width: 1100px) { .nav-links a { font-size: 22px; } }
+
+/* ---------- hero on small screens: name → visual → the rest ---------- */
+@media (max-width: 900px) {
+  .hero-grid { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .hero-copy { display: contents; }
+  .hero-copy > * { order: 2; }
+  .hero-copy > .hero-hi, .hero-copy > .hero-name { order: 0; }
+  .hero-visual { order: 1; margin: 36px 0 8px; padding-inline: 6%; }
+  .hero-avail { align-self: flex-start; }
+  /* no 3D tilt layer on phones: keeps the canvas crisp while scrolling */
+  .portrait { will-change: auto; transform: none !important; }
+}
+
+/* ---------- education + recognition: one row of matching cards ---------- */
+.edu-row { display: flex; gap: 20px; align-items: stretch; }
+.edu-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.edu-col-ug { flex: 1 1 0; }
+.edu-col-ach { flex: var(--ach-n, 2) 1 0; }
+.edu-col > .ach { flex: 1; }
+.edu-col > .ach-head { min-height: 28px; }
+.ach-cards { flex: 1; display: grid; grid-template-columns: repeat(var(--ach-n, 2), minmax(0, 1fr)); gap: 20px; }
+.ach { background: var(--card); border: 2px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); grid-template-columns: 56px 1fr; gap: 18px; }
+.ach-sprite { width: 56px; height: 56px; }
+.ach-school { display: flex; align-items: center; font-family: var(--f-tag); font-weight: 600; font-size: 13px; margin: -2px 0 10px; }
+.ach-score { margin-top: 14px; padding-top: 12px; border-top: 2px dashed var(--line); display: flex; align-items: baseline; gap: 10px; }
+.ach-score span { font-family: var(--f-tag); font-weight: 600; font-size: 12px; text-transform: uppercase; color: var(--muted); }
+.ach-score b { font-family: var(--f-pixel); font-weight: 400; font-size: 40px; line-height: 1; }
+@media (max-width: 1200px) {
+  .edu-row { flex-direction: column; }
+  .edu-col-ug, .edu-col-ach { flex: none; }
+}
+@media (max-width: 700px) {
+  .ach-cards { grid-template-columns: 1fr; }
+}
+
+/* ---------- enquiry: icons on the "reach me directly" rows ---------- */
+.direct-list li { flex-direction: row; align-items: center; gap: 14px; }
+.direct-row { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.direct-ico {
+  flex: none; width: 40px; height: 40px; display: grid; place-items: center;
+  border: 1.5px solid var(--line-strong); color: var(--neon); font-style: normal;
+}
+.direct-ico svg { width: 19px; height: 19px; fill: currentColor; }
+.direct-ico .direct-ico-line { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.direct-ico b { font-family: var(--f-tag); font-size: 12px; }
+.direct-list li:hover .direct-ico { background: var(--neon); color: var(--ink); border-color: var(--neon); }
+
+/* ---------- footer bar ---------- */
+.foot-bar { align-items: center; font-size: 14px; }
+.foot-credit { color: var(--neon); font-family: var(--f-tag); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.foot-contact { display: flex; gap: 22px; flex-wrap: wrap; margin-left: auto; }
+.foot-contact a { color: var(--fg); transition: color .2s; }
+.foot-contact a:hover { color: var(--neon); }
+@media (max-width: 640px) {
+  .foot-bar { flex-direction: column; align-items: flex-start; }
+  .foot-contact { margin-left: 0; flex-direction: column; gap: 6px; }
+}
+
+/* ---------- floating buttons: WhatsApp above the AI bot, lifted clear of the footer ---------- */
+.chat { bottom: calc(22px + var(--fab-lift, 0px)); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.chat-hint { bottom: 12px; }
+.chat-panel { bottom: 82px; }
+.fab-wa {
+  width: 56px; height: 56px; display: grid; place-items: center;
+  background: #25D366; color: #fff; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+  transition: translate .2s var(--ease), box-shadow .2s var(--ease);
+}
+.fab-wa svg { width: 28px; height: 28px; fill: currentColor; }
+.fab-wa:hover { translate: -2px -2px; box-shadow: 6px 6px 0 var(--ink); }
+.chat.is-open .fab-wa { display: none; }
+.chat-bot-icon { width: 40px; height: 40px; display: block; }
+.chat-who-icon { flex: none; width: 40px; height: 40px; padding: 4px; background: var(--ink); border: 2px solid var(--ink); }
+.chat-who-icon .sprite-svg, .chat-bot-icon .sprite-svg { display: block; }
+.chat .sp-k { fill: var(--ink); }
+.chat-launch .sp-k { fill: #3a3a33; }
+@media (max-width: 640px) {
+  .chat { right: 14px; bottom: calc(14px + var(--fab-lift, 0px)); gap: 12px; }
+  .fab-wa { width: 52px; height: 52px; }
+  .chat-panel { bottom: calc(92px + var(--fab-lift, 0px)); }
+}
+
+/* ---------- AI bot launcher: smooth round button (not pixel-styled) ---------- */
+.chat-launch {
+  width: 62px; height: 62px; border-radius: 50%; border: 0;
+  background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 55%, #22D3EE 100%);
+  box-shadow: 0 10px 26px rgba(99, 102, 241, .45), 0 2px 6px rgba(0, 0, 0, .2);
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+}
+.chat-launch:hover { translate: none; transform: translateY(-3px) scale(1.04); box-shadow: 0 14px 32px rgba(99, 102, 241, .55), 0 2px 6px rgba(0, 0, 0, .2); }
+.chat.is-open .chat-launch { box-shadow: 0 6px 16px rgba(99, 102, 241, .4); }
+.chat-launch .bot-icon { width: 38px; height: 38px; display: block; }
+.chat-online {
+  position: absolute; top: 3px; right: 3px; width: 13px; height: 13px; border-radius: 50%;
+  background: #22C55E; border: 2px solid #fff;
+}
+.chat-who-icon {
+  width: 42px; height: 42px; padding: 6px; border-radius: 50%; border: 0;
+  background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 55%, #22D3EE 100%);
+}
+.chat-who-icon .bot-icon { width: 100%; height: 100%; display: block; }
+.fab-wa { border-radius: 50%; border: 0; box-shadow: 0 10px 24px rgba(37, 211, 102, .4), 0 2px 6px rgba(0, 0, 0, .2); }
+.fab-wa:hover { translate: none; transform: translateY(-3px) scale(1.04); box-shadow: 0 14px 30px rgba(37, 211, 102, .5), 0 2px 6px rgba(0, 0, 0, .2); }
+.fab-wa { transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+
+/* ---------- small screens: keyboard gets its own spot below the hero copy ---------- */
+.hero-kb { display: none; }
+@media (max-width: 900px) {
+  .hero-kb { display: block; height: clamp(220px, 64vw, 420px); margin-top: 18px; }
+  .hero-foot .scroll-cue { display: none; }
+  .hero-foot { padding-block: 0 20px; }
+  /* smaller DEVELOP / DEPLOY / MAINTAIN sticker */
+  .sticker-tag { font-size: 10px; line-height: 1.15; padding: 6px 8px; border-width: 1.5px; box-shadow: 3px 3px 0 var(--ink); right: -3%; bottom: 18%; }
+}
+
+/* ---------- experience: bigger, fully round company logos ---------- */
+.job-co { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.co-logo-job {
+  flex: none; width: 56px; height: 56px; border-radius: 50%;
+  object-fit: contain; padding: 2px; background: #fff;
+  border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--neon);
+}
+body.is-dark .co-logo-job { border-color: var(--neon); box-shadow: none; }
+@media (max-width: 640px) { .co-logo-job { width: 48px; height: 48px; } }
+
+/* ---------- enquiry: glossy glass cards (form + reach me directly) ---------- */
+.contact .form,
+.contact .direct {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: clamp(22px, 2.6vw, 36px);
+  border-radius: 0;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .03) 38%, rgba(255, 255, 255, .015) 100%),
+    rgba(22, 22, 19, .72);
+  backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .18),
+    inset 0 -1px 0 rgba(255, 255, 255, .04),
+    0 24px 60px -20px rgba(0, 0, 0, .7),
+    0 0 0 1px rgba(59, 255, 91, .05);
+}
+/* glossy sheen across the top */
+.contact .form::before,
+.contact .direct::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 55%; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .09) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: inherit;
+}
+/* soft neon glow in one corner */
+.contact .form::after,
+.contact .direct::after {
+  content: ""; position: absolute; width: 320px; height: 320px; right: -140px; top: -160px; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, rgba(59, 255, 91, .16) 0%, rgba(59, 255, 91, 0) 70%);
+}
+.contact .form input:not([type="radio"]),
+.contact .form textarea { border-radius: 0; background: rgba(255, 255, 255, .04); }
+.contact .direct-ico { border-radius: 0; }
+.contact .direct-list li { border-bottom-color: rgba(255, 255, 255, .08); }

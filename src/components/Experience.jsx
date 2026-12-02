@@ -1,3 +1,4 @@
+import CoLogo from "./CoLogo.jsx";
 export default function Experience({ data }) {
   const s = data.sections.experience;
   return (
@@ -25,6 +26,7 @@ export default function Experience({ data }) {
                 </div>
                 <h3 className="job-role">{job.role}</h3>
                 <div className="job-co">
+                  <CoLogo src={job.logo} alt={job.companyName ? job.companyName + " logo" : ""} className="co-logo-job" size={160} />
                   {job.companyUrl
                     ? <a href={job.companyUrl} target="_blank" rel="noopener">{job.company} ↗</a>
                     : job.company}

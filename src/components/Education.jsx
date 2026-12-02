@@ -1,19 +1,11 @@
 import { pad, Sprite } from "../lib/render.jsx";
+import CoLogo from "./CoLogo.jsx";
 
-/* 20 pixel blocks, one per 5% */
-function Blocks({ pct }) {
-  const filled = (parseFloat(pct) || 0) / 5;
-  return (
-    <span className="blocks" data-blocks={pct}>
-      {Array.from({ length: 20 }, (_, i) => <i key={i} className={i + 1 <= filled ? "on" : i < filled ? "half" : ""}></i>)}
-    </span>
-  );
-}
-
+/* Education (the UG degree only) and recognition, all in one row of matching cards */
 export default function Education({ data }) {
   const s = data.sections.education;
   const ach = data.achievements || [];
-  const rest = data.educationRest || [];
+  const ug = (data.education || [])[0];
   const achLabel = s.recognitionLabel || "Achievements";
 
   return (
@@ -25,65 +17,50 @@ export default function Education({ data }) {
           {s.sub && <p className="sec-sub" data-reveal="">{s.sub}</p>}
         </div>
 
-        <div className="edu-grid">
-          <div className="edu-main">
-            {data.education.map((d, i) => (
-              <article key={i} className="degree" data-reveal="">
-                <div className="degree-top">
-                  <div className="degree-sprite" data-sprite={d.sprite}><Sprite name={d.sprite} /></div>
-                  <span className="degree-years">{d.years}</span>
-                </div>
-                <h3>{d.degree}</h3>
-                <div className="degree-school">{d.school}</div>
-                {d.desc && <p>{d.desc}</p>}
-                {d.score && (
-                  <div className="degree-score">
-                    <span className="score-label">{d.scoreLabel}</span>
-                    <span className="score-num">{d.score}</span>
-                    <Blocks pct={d.scorePercent} />
+        <div className="edu-row" style={{ "--ach-n": Math.max(1, ach.length) }}>
+          {ug && (
+            <div className="edu-col edu-col-ug">
+              <div className="ach-head" data-reveal="">
+                <span className="ach-label">{s.label || "Education"}</span>
+              </div>
+              <article className="ach" data-reveal="">
+                <div className="ach-sprite" data-sprite={ug.sprite}><Sprite name={ug.sprite || "cap"} /></div>
+                <div className="ach-body">
+                  <div className="ach-meta"><span className="ach-year">{ug.years}</span></div>
+                  <h4>{ug.degree}</h4>
+                  <div className="ach-school">
+                    <CoLogo src={ug.logo} alt={ug.school ? ug.school + " logo" : ""} className="co-logo-inline" size={64} />
+                    {ug.school}
                   </div>
-                )}
+                  {ug.desc && <p>{ug.desc}</p>}
+                  {ug.score && (
+                    <div className="ach-score"><span>{ug.scoreLabel}</span><b>{ug.score}</b></div>
+                  )}
+                </div>
               </article>
-            ))}
+            </div>
+          )}
 
-            {rest.length > 0 && (
-              <div className="edu-rest">
-                {rest.map((r, i) => (
-                  <article key={i} className="degree-mini" data-reveal="">
-                    <div className="degree-mini-top">
-                      <h4>{r.degree}</h4>
-                      <span className="degree-years">{r.years}</span>
+          {ach.length > 0 && (
+            <div className="edu-col edu-col-ach">
+              <div className="ach-head" data-reveal="">
+                <span className="ach-label">{achLabel}</span>
+                <span className="ach-count">{pad(ach.length)} unlocked</span>
+              </div>
+              <div className="ach-cards">
+                {ach.map((a, i) => (
+                  <article key={i} className="ach" data-reveal="">
+                    <div className="ach-sprite" data-sprite={a.sprite}><Sprite name={a.sprite} /></div>
+                    <div className="ach-body">
+                      <div className="ach-meta"><span className="ach-year">{a.year}</span><span>{a.org}</span></div>
+                      <h4>{a.title}</h4>
+                      <p>{a.desc}</p>
                     </div>
-                    <div className="degree-school">{r.school}</div>
-                    {r.desc && <p>{r.desc}</p>}
-                    {r.score && (
-                      <div className="degree-mini-score">
-                        <span className="score-label">{r.scoreLabel}</span>
-                        <span className="degree-mini-num">{r.score}</span>
-                      </div>
-                    )}
                   </article>
                 ))}
               </div>
-            )}
-          </div>
-
-          <div className="achievements">
-            <div className="ach-head" data-reveal="">
-              <span className="ach-label">{achLabel}</span>
-              <span className="ach-count">{pad(ach.length)} unlocked</span>
             </div>
-            {ach.map((a, i) => (
-              <article key={i} className="ach" data-reveal="">
-                <div className="ach-sprite" data-sprite={a.sprite}><Sprite name={a.sprite} /></div>
-                <div className="ach-body">
-                  <div className="ach-meta"><span className="ach-year">{a.year}</span><span>{a.org}</span></div>
-                  <h4>{a.title}</h4>
-                  <p>{a.desc}</p>
-                </div>
-              </article>
-            ))}
-          </div>
+          )}
         </div>
       </div>
     </section>

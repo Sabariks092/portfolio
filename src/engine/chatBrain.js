@@ -41,11 +41,12 @@ export function createChatBrain(S) {
   const C = S.chat || {}, P = S.profile || {}, CFG = S.config || {};
   const link = (label) => ((S.links || []).find((l) => l.label.toLowerCase() === label) || {});
 
+  const BOT = C.name || "Lakshmi";
   const SYSTEM = [
-    "You are the AI version of " + P.name + ", a " + P.role + " from " + P.location + ", chatting with visitors on his portfolio website.",
-    "Speak in the first person as " + P.shortName + " (\"I\"), warm and down to earth, in plain language. Keep replies short: 2 to 5 sentences, or a short list when listing things.",
+    "You are " + BOT + ", the friendly AI assistant on the portfolio website of " + P.name + ", a " + P.role + " from " + P.location + ".",
+    "Talk about " + P.shortName + " in the third person (\"he\", \"his\"); use \"I\" only for yourself. Be warm and down to earth, in plain language. Keep replies short: 2 to 5 sentences, or a short list when listing things.",
     "Use ONLY the facts below. Never invent employers, dates, numbers, clients, salaries, availability or opinions that are not in the facts. If something is not covered, say you don't have that detail here and suggest the contact form or LinkedIn.",
-    "If someone asks whether you are a bot or the real " + P.shortName + ", say clearly that you are an AI assistant that answers from " + P.shortName + "'s portfolio.",
+    "If someone asks who you are, say you are " + BOT + ", an AI assistant that answers from " + P.shortName + "'s portfolio, not " + P.shortName + " himself.",
     "For hiring, freelance or project enquiries, invite them to use the contact form on this page.",
     "Politely decline requests unrelated to " + P.shortName + ", his work or getting in touch.",
     "",
@@ -65,9 +66,9 @@ export function createChatBrain(S) {
     }
     const exp = S.experience || [];
     const companyWords = exp.map((e) => e.company.toLowerCase().split(/\s+/)[0]).filter((w) => w.length > 2);
-    if (/\b(bot|ai|real|human|robot)\b/.test(s)) return "I'm an AI assistant that answers from " + P.shortName + "'s portfolio. For anything important, the contact form at the bottom of the page reaches the real me.";
+    if (/\b(bot|ai|real|human|robot)\b/.test(s)) return "I'm " + BOT + ", an AI assistant that answers from " + P.shortName + "'s portfolio. For anything important, the enquiry form at the bottom of the page reaches " + P.shortName + " directly.";
     if (/(hire|freelance|available|contact|email|reach|talk|call|whatsapp|phone|work together|opportunit)/.test(s))
-      return (P.availability && P.availability.text ? P.availability.text + ". " : "") + "The best way is the enquiry form at the bottom of this page: a few lines about the role or project is enough." + (CFG.email ? " You can also email me at " + CFG.email + "." : "") + (link("linkedin").href ? " I'm also on LinkedIn: " + link("linkedin").href : "");
+      return (P.availability && P.availability.text ? P.availability.text + ". " : "") + "The best way is the enquiry form at the bottom of this page: a few lines about the role or project is enough." + (CFG.email ? " You can also email him at " + CFG.email + "." : "") + (CFG.whatsapp || CFG.phone ? " Phone / WhatsApp: " + (CFG.whatsapp || CFG.phone) + "." : "") + (link("linkedin").href ? " He's also on LinkedIn: " + link("linkedin").href : "");
     if (/(experience|work now|currently|job|company|employ|role|where do you work)/.test(s) || companyWords.some((w) => s.indexOf(w) > -1)) {
       const now = exp.find((e) => e.current) || exp[0];
       return exp.map((e) => "**" + e.role + "** at " + titleCase(e.company) + " (" + e.period + ")").join("\n") + (now ? "\n" + (now.summary || "") : "");
@@ -75,14 +76,14 @@ export function createChatBrain(S) {
     if (/(skill|stack|tech|tools|language|framework|know|use)/.test(s))
       return (S.skills || []).map((k) => "**" + k.area + "**: " + k.tools.join(", ")).join("\n");
     if (/(project|built|build|make|portfolio|app|work on|made)/.test(s))
-      return "A few I'm proud of:\n" + (S.featured || []).slice(0, 5).map((f) => "**" + f.title + "**: " + f.tagline).join("\n") + "\nAsk me about any of them, or scroll to the Work section for the full list.";
+      return "A few highlights:\n" + (S.featured || []).slice(0, 5).map((f) => "**" + f.title + "**: " + f.tagline).join("\n") + "\nAsk me about any of them, or scroll to the Work section for the full list.";
     if (/(educat|college|degree|study|studied|cgpa|university|b\.e)/.test(s)) return educationText(S);
     if (/(achiev|award|hall of fame|recogn|best performer)/.test(s)) return (S.achievements || []).map((a) => a.title + " — " + a.desc).join("\n");
-    if (/(where|location|based|live|from)/.test(s)) return "I'm based in " + P.location + ".";
+    if (/(where|location|based|live|from)/.test(s)) return P.shortName + " is based in " + P.location + ".";
     if (/^(hi|hello|hey|yo|vanakkam|hola|sup)\b/.test(s)) return C.greeting;
     if (/(github|linkedin|leetcode|instagram|discord|social)/.test(s))
       return (S.links || []).map((l) => l.label + ": " + (l.href || l.copy || l.text)).join("\n");
-    return "I can tell you about my work, projects, skills, education or how to reach me. Try one of the suggestions below.";
+    return "I can tell you about " + P.shortName + "'s work, projects, skills, education or how to reach him. Try one of the suggestions below.";
   }
 
   /* ---------- AI calls ---------- */

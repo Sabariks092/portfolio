@@ -1,13 +1,31 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createChatBrain, fmt } from "../engine/chatBrain.js";
+import { BrandIcon } from "../lib/render.jsx";
 
-/* "Sabari (AI)" chat in the bottom-right corner */
+/* friendly smooth robot face for the AI chat */
+function BotIcon() {
+  return (
+    <svg className="bot-icon" viewBox="0 0 48 48" aria-hidden="true">
+      <line x1="24" y1="6" x2="24" y2="12" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="24" cy="5" r="3" fill="#7CF5C8" />
+      <rect x="4" y="21" width="5" height="11" rx="2.5" fill="#fff" opacity=".85" />
+      <rect x="39" y="21" width="5" height="11" rx="2.5" fill="#fff" opacity=".85" />
+      <rect x="8" y="12" width="32" height="28" rx="11" fill="#fff" />
+      <rect x="12.5" y="17" width="23" height="17" rx="7.5" fill="#1E1B4B" />
+      <ellipse cx="19" cy="24.5" rx="2.6" ry="3.2" fill="#7CF5C8" />
+      <ellipse cx="29" cy="24.5" rx="2.6" ry="3.2" fill="#7CF5C8" />
+      <path d="M20 29.6q4 2.6 8 0" fill="none" stroke="#7CF5C8" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/* "Lakshmi" AI chat in the bottom-right corner */
 export default function Chat({ data }) {
   const C = data.chat || {};
-  const avatar = data.profile.avatarUrl;
+  const cfg = data.config || {};
+  const waNumber = String(cfg.whatsapp || cfg.phone || "").replace(/\D/g, "");
   const brain = useMemo(() => createChatBrain(data), [data]);
   const [open, setOpen] = useState(false);
-  const [hint, setHint] = useState("");              // "" | "is-on" | "is-gone"
   const [msgs, setMsgs] = useState([]);              // { role, html, typing? }
   const [showSugg, setShowSugg] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -18,7 +36,6 @@ export default function Chat({ data }) {
   function toggle(state) {
     const next = state === undefined ? !open : state;
     setOpen(next);
-    setHint("is-gone");
     if (next && !greeted.current) {
       greeted.current = true;
       setMsgs((m) => [...m, { role: "model", html: fmt(C.greeting || "Hi!") }]);
@@ -44,11 +61,8 @@ export default function Chat({ data }) {
   // keep the log scrolled to the newest message
   useEffect(() => { const l = logRef.current; if (l) l.scrollTop = l.scrollHeight; }, [msgs]);
 
-  // show the hint bubble a few seconds after load
   useEffect(() => {
-    const t = setTimeout(() => setHint((h) => (h ? h : "is-on")), 4500);
     if (!C.endpoint && !C.geminiKey) console.info("[chat] No Gemini key or endpoint set: answering from portfolio facts only. See `chat` in src/data/portfolio.js.");
-    return () => clearTimeout(t);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Escape closes the panel
@@ -62,23 +76,24 @@ export default function Chat({ data }) {
   const block = (on) => document.body.classList.toggle("kb-block", on);
 
   return (
-    <div className={"chat" + (open ? " is-open" : "")} ref={rootRef} onPointerEnter={() => block(true)} onPointerLeave={() => block(false)}>
-      <button className="chat-launch" type="button" aria-expanded={String(open)} aria-controls="chatPanel" aria-label={"Chat with " + data.profile.shortName + "'s AI"} ref={launchRef} onClick={() => toggle()}>
-        <img src={avatar} alt="" width="44" height="44" /><i className="chat-dot"></i>
+    <div className={"chat" + (open ? " is-open" : "")} id="fabs" ref={rootRef} onPointerEnter={() => block(true)} onPointerLeave={() => block(false)}>
+      {waNumber && (
+        <a className="fab-wa" href={"https://wa.me/" + waNumber} target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+          <BrandIcon name="whatsapp" />
+        </a>
+      )}
+      <button className="chat-launch" type="button" aria-expanded={String(open)} aria-controls="chatPanel" aria-label={"Chat with " + (C.name || "Lakshmi") + ", the AI assistant"} ref={launchRef} onClick={() => toggle()}>
+        <BotIcon /><i className="chat-online" aria-hidden="true"></i>
       </button>
-      <div className={"chat-hint" + (hint ? " " + hint : "")} role="note" onClick={() => toggle(true)}>
-        {String(C.hint || "").split(/\*\*(.+?)\*\*/).map((p, i) => (i % 2 ? <b key={i}>{p}</b> : p))}
-        <button type="button" aria-label="Dismiss" onClick={(e) => { e.stopPropagation(); setHint("is-gone"); }}>×</button>
-      </div>
-      <section className="chat-panel" id="chatPanel" role="dialog" aria-label={"Chat with " + (C.name || "Sabari (AI)")} hidden={!open}>
+      <section className="chat-panel" id="chatPanel" role="dialog" aria-label={"Chat with " + (C.name || "Lakshmi")} hidden={!open}>
         <div className="chat-bar">
           <span className="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span>
           <span className="chat-title">{C.title}</span>
           <button className="chat-close" type="button" aria-label="Close chat" onClick={() => { toggle(false); launchRef.current && launchRef.current.focus(); }}>×</button>
         </div>
         <div className="chat-who">
-          <img src={avatar} alt="" width="40" height="40" />
-          <div><b>{C.name || "Sabari (AI)"}</b><span>Answers from my portfolio · can make mistakes</span></div>
+          <span className="chat-who-icon"><BotIcon /></span>
+          <div><b>{C.name || "Lakshmi"}</b><span>{data.profile.shortName}'s AI assistant · can make mistakes</span></div>
         </div>
         <div className="chat-log" aria-live="polite" data-lenis-prevent="" ref={logRef}>
           {msgs.map((m, i) => (
@@ -92,7 +107,7 @@ export default function Chat({ data }) {
           {showSugg && (C.suggestions || []).map((s) => <button key={s} type="button" onClick={() => send(s)}>{s}</button>)}
         </div>
         <form className="chat-form" onSubmit={(e) => { e.preventDefault(); send(inputRef.current.value); }}>
-          <input type="text" name="q" placeholder="Ask about my work, skills, projects…" autoComplete="off" maxLength={500} aria-label="Your message" ref={inputRef} />
+          <input type="text" name="q" placeholder={"Ask about " + data.profile.shortName + "'s work, skills, projects…"} autoComplete="off" maxLength={500} aria-label="Your message" ref={inputRef} />
           <button type="submit" aria-label="Send">→</button>
         </form>
       </section>

@@ -59,3 +59,13 @@ export function BrandIcon({ name }) {
 export const PxArrow = () => (
   <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M4 1h2v1H4zM4 8h2v1H4zM6 2h1v1H6zM6 7h1v1H6zM7 3h1v1H7zM7 6h1v1H7zM8 4h1v2H8zM1 4h7v2H1z" /></svg>
 );
+
+/* phone helpers: "+918778377449" → "+91 87783 77449" for display; digits only for wa.me links */
+export const digits = (p) => String(p || "").replace(/\D/g, "");
+export function fmtPhone(p) {
+  const raw = String(p || "").trim();
+  const d = digits(raw);
+  if (d.length === 12 && d.startsWith("91")) return "+91 " + d.slice(2, 7) + " " + d.slice(7);
+  if (d.length === 10) return d.slice(0, 5) + " " + d.slice(5);
+  return raw;
+}
